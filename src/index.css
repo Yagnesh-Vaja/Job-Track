@@ -1,32 +1,85 @@
-/* ============================================================
+/* ==========================================================================
    JobTrack — global stylesheet
-   Day 1: reset + design tokens + navbar
-   ============================================================ */
+   Plain CSS, no framework. Class names follow a loose BLOCK__ELEMENT--MODIFIER
+   convention so you can tell from the name alone where a class belongs.
+   ========================================================================== */
 
-/* --- Design tokens -------------------------------------------------
-   CSS custom properties ("variables"). Define a colour once here and
-   use it everywhere with var(--name). On Day 27 we add dark mode by
-   swapping these values, and the whole app changes colour for free. */
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   Every colour in the app is a variable. Dark mode (Day 27) is then just a
+   second block that redefines the same names — no component CSS is repeated,
+   and no component knows which theme is active.
+   -------------------------------------------------------------------------- */
 :root {
   --bg: #f6f8fc;
   --surface: #ffffff;
+  --surface-2: #f2f5fb;
   --line: #e2e8f4;
   --ink: #1c2333;
   --muted: #667085;
   --brand: #2952e3;
+  --brand-ink: #ffffff;
   --brand-soft: #eef2ff;
 
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(28, 35, 51, 0.08);
+  --applied: #2563eb;
+  --applied-soft: #e8effe;
+  --interview: #b45309;
+  --interview-soft: #fdf2e3;
+  --offer: #15803d;
+  --offer-soft: #e7f7ee;
+  --rejected: #b91c1c;
+  --rejected-soft: #fdecec;
+
+  --danger: #b91c1c;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(28, 35, 51, 0.07);
+  --shadow-lg: 0 8px 24px rgba(28, 35, 51, 0.1);
 }
 
-/* --- Reset ---------------------------------------------------------
-   Browsers ship their own default margins/padding. Zeroing them out
-   means every space you see later is a space you chose. */
+/* ThemeContext writes data-theme="dark" onto <html>. This one selector
+   re-skins the entire application. */
+:root[data-theme="dark"] {
+  --bg: #0f1420;
+  --surface: #171d2c;
+  --surface-2: #1e2536;
+  --line: #2a3244;
+  --ink: #e8ecf6;
+  --muted: #97a1b8;
+  --brand: #5b83ff;
+  --brand-ink: #0f1420;
+  --brand-soft: #1e2947;
+
+  --applied: #7aa2ff;
+  --applied-soft: #1c2946;
+  --interview: #e0a760;
+  --interview-soft: #33261492;
+  --offer: #55c98a;
+  --offer-soft: #123024;
+  --rejected: #f08585;
+  --rejected-soft: #3a1b1b;
+
+  --danger: #f08585;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   2. RESET + BASE
+   -------------------------------------------------------------------------- */
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box; /* padding+border count INSIDE width — saves endless math */
+  box-sizing: border-box; /* padding + border count inside width */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Respect users who get motion sickness from animation. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
 }
 
 body {
@@ -35,20 +88,46 @@ body {
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Without a transition the theme flip is jarring. */
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-/* Centres page content and stops it stretching too wide on big screens */
+button, input, select, textarea {
+  font: inherit; /* form controls don't inherit fonts by default */
+  color: inherit;
+}
+
+/* Visible keyboard focus everywhere. Never remove this without a replacement. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Visually hidden, but still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .container {
-  max-width: 960px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 0 20px;
 }
+.container--narrow { max-width: 720px; }
 
-/* --- Navbar --------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   3. NAVBAR
+   -------------------------------------------------------------------------- */
 .navbar {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  position: sticky; /* stays pinned at the top while the page scrolls */
+  position: sticky;   /* pinned while the page scrolls */
   top: 0;
   z-index: 50;
 }
@@ -56,9 +135,9 @@ body {
 .navbar__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between; /* logo pushed left, links pushed right */
-  gap: 16px;
-  height: 62px;
+  gap: 20px;
+  min-height: 64px;
+  flex-wrap: wrap;
 }
 
 .navbar__logo {
@@ -66,16 +145,13 @@ body {
   font-weight: 700;
   letter-spacing: -0.3px;
   color: var(--ink);
+  text-decoration: none;
 }
-
-/* The blue "Track" half of the wordmark */
-.navbar__logo span {
-  color: var(--brand);
-}
+.navbar__logo span { color: var(--brand); }
 
 .navbar__links {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   list-style: none;
 }
 
@@ -88,34 +164,508 @@ body {
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
+.navbar__link:hover { background: var(--brand-soft); color: var(--brand); }
 
-.navbar__link:hover,
-.navbar__link:focus-visible {
+/* NavLink adds this when the current URL matches its `to`. */
+.navbar__link--active {
   background: var(--brand-soft);
   color: var(--brand);
+  font-weight: 600;
 }
 
-/* --- Page shell ------------------------------------------------------ */
-.page {
-  padding: 32px 0 64px;
+.navbar__right {
+  margin-left: auto;  /* pushes this group to the far right */
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.page__title {
-  font-size: 26px;
+.navbar__count {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.theme-toggle {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  width: 38px; height: 34px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.theme-toggle:hover { transform: translateY(-1px); background: var(--brand-soft); }
+
+/* --------------------------------------------------------------------------
+   4. PAGE SHELL
+   -------------------------------------------------------------------------- */
+.page { padding: 32px 0 56px; }
+
+.page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.page__title { font-size: 26px; letter-spacing: -0.4px; }
+.page__subtitle { color: var(--muted); font-size: 15px; }
+
+.section { margin-top: 30px; }
+.section__title {
+  font-size: 16px;
+  margin-bottom: 12px;
+  letter-spacing: -0.2px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 34px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* --------------------------------------------------------------------------
+   5. BUTTONS
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btn--primary { background: var(--brand); color: var(--brand-ink); }
+.btn--ghost {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn--danger { background: var(--rejected-soft); color: var(--danger); }
+
+.link-back {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 0;
+  margin-bottom: 14px;
+}
+.link-back:hover { color: var(--brand); }
+
+/* --------------------------------------------------------------------------
+   6. JOB CARDS
+   -------------------------------------------------------------------------- */
+.job-grid {
+  display: grid;
+  /* auto-fill + minmax = a responsive grid with zero media queries.
+     Columns are at least 300px wide and as many as fit. */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+.card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.card__company { font-size: 17px; letter-spacing: -0.2px; }
+.card__role { color: var(--muted); font-size: 14px; }
+
+.card__meta {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.card__meta dt::after { content: ":"; }
+.card__meta dd { color: var(--ink); }
+
+.card__notes {
+  font-size: 13.5px;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 9px 11px;
+  border-radius: 8px;
+  border-left: 3px solid var(--line);
+}
+
+.card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;  /* pins actions to the bottom regardless of note length */
+  padding-top: 4px;
+}
+.card__actions .btn { padding: 7px 12px; font-size: 13px; }
+
+/* --------------------------------------------------------------------------
+   7. STATUS BADGES  (Day 4 — one class per status)
+   -------------------------------------------------------------------------- */
+.badge {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.badge:hover { transform: scale(1.05); filter: brightness(0.97); }
+
+.badge--applied   { background: var(--applied-soft);   color: var(--applied); }
+.badge--interview { background: var(--interview-soft); color: var(--interview); }
+.badge--offer     { background: var(--offer-soft);     color: var(--offer); }
+.badge--rejected  { background: var(--rejected-soft);  color: var(--rejected); }
+
+/* --------------------------------------------------------------------------
+   8. FORMS
+   -------------------------------------------------------------------------- */
+.form {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+
+.field__label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.field__input {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 14.5px;
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+.field__input:focus { border-color: var(--brand); }
+.field__input--error { border-color: var(--danger); background: var(--rejected-soft); }
+
+.field__error { color: var(--danger); font-size: 12.5px; font-weight: 600; }
+
+.form__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* --------------------------------------------------------------------------
+   9. TOOLBAR — search + filters
+   -------------------------------------------------------------------------- */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 12px;
+  box-shadow: var(--shadow);
+}
+.searchbar__icon { color: var(--muted); font-size: 18px; }
+.searchbar__input {
+  flex: 1;              /* take all remaining width */
+  border: none;
+  background: none;
+  padding: 9px 0;
+  font-size: 14.5px;
+  outline: none;
+}
+.searchbar__count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+.filters { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13.5px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.filter:hover { border-color: var(--brand); color: var(--brand); }
+
+.filter--active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.filter__count {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.filter--active .filter__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--brand-ink);
+}
+
+/* --------------------------------------------------------------------------
+   10. STAT CARDS
+   -------------------------------------------------------------------------- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.stat-row--two { grid-template-columns: repeat(2, 1fr); margin-bottom: 0; }
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px 17px;
+  box-shadow: var(--shadow);
+}
+.stat__value { display: block; font-size: 26px; font-weight: 700; letter-spacing: -0.6px; }
+.stat__label { font-size: 12.5px; color: var(--muted); }
+
+.stat--applied   .stat__value { color: var(--applied); }
+.stat--interview .stat__value { color: var(--interview); }
+.stat--offer     .stat__value { color: var(--offer); }
+.stat--rejected  .stat__value { color: var(--rejected); }
+
+/* --------------------------------------------------------------------------
+   11. QUOTE BOX
+   -------------------------------------------------------------------------- */
+.quote {
+  background: var(--brand-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 8px;
+}
+.quote__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.quote__label {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--brand);
+}
+.quote__refresh {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.quote__refresh:hover:not(:disabled) { color: var(--brand); border-color: var(--brand); }
+.quote__refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.quote__text { font-size: 15.5px; line-height: 1.6; font-style: italic; }
+.quote__text--muted { color: var(--muted); font-style: normal; }
+.quote__text--error { color: var(--danger); font-style: normal; margin-bottom: 8px; }
+
+/* --------------------------------------------------------------------------
+   12. STATS BARS  (Day 29 — plain divs, no chart library)
+   -------------------------------------------------------------------------- */
+.bars { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+
+.bar__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
   margin-bottom: 6px;
 }
+.bar__label { font-weight: 600; }
+.bar__value { color: var(--muted); }
 
-.page__subtitle {
+.bar__track {
+  background: var(--surface-2);
+  border-radius: 999px;
+  height: 11px;
+  overflow: hidden; /* keeps the fill's rounded corners inside the track */
+}
+.bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  /* Animates when the width changes — e.g. after adding a job. */
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 2px; /* so a count of 0 still shows a sliver, not nothing */
+}
+.bar__fill--applied   { background: var(--applied); }
+.bar__fill--interview { background: var(--interview); }
+.bar__fill--offer     { background: var(--offer); }
+.bar__fill--rejected  { background: var(--rejected); }
+
+/* --------------------------------------------------------------------------
+   13. DETAILS PAGE
+   -------------------------------------------------------------------------- */
+.detail__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.detail__head .badge { cursor: default; }
+
+.detail__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.detail__grid dt { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+.detail__grid dd { font-size: 15px; font-weight: 600; }
+
+.detail__notes {
+  font-size: 14.5px;
   color: var(--muted);
-  font-size: 15px;
+  background: var(--surface-2);
+  padding: 13px 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  white-space: pre-wrap; /* keeps the line breaks the user typed */
 }
 
-/* --- Small screens ---------------------------------------------------- */
-@media (max-width: 560px) {
-  .navbar__inner {
-    height: auto;
-    padding: 12px 0;
-    flex-direction: column;
-    align-items: flex-start;
-  }
+/* --------------------------------------------------------------------------
+   14. EMPTY / ERROR STATES
+   -------------------------------------------------------------------------- */
+.empty {
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+}
+.empty__code { font-size: 46px; font-weight: 800; color: var(--brand); letter-spacing: -2px; }
+.empty__title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.empty__text { color: var(--muted); font-size: 14.5px; margin-bottom: 14px; }
+
+.restore { margin-top: 14px; text-align: center; }
+
+.crash {
+  background: var(--surface);
+  border: 1px solid var(--rejected);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.crash__title { font-size: 22px; margin-bottom: 8px; }
+.crash__text { color: var(--muted); margin-bottom: 14px; }
+.crash__detail {
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  overflow-x: auto;
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+}
+
+/* --------------------------------------------------------------------------
+   15. RESPONSIVE  (Day 41)
+   Mobile-last: the layout above is the desktop one, these override it as the
+   screen narrows. Test with DevTools device toolbar, then on a real phone.
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .detail__grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 620px) {
+  .navbar__inner { min-height: 0; padding: 12px 0; gap: 10px; }
+  .navbar__right { width: 100%; margin-left: 0; justify-content: space-between; }
+  .navbar__links { width: 100%; overflow-x: auto; }
+
+  /* One column: two inputs side by side is unusable on a phone. */
+  .form__row { grid-template-columns: 1fr; }
+  .job-grid { grid-template-columns: 1fr; }
+  .detail__grid { grid-template-columns: 1fr; }
+
+  .page { padding: 22px 0 44px; }
+  .page__header { align-items: flex-start; }
+  .page__title { font-size: 22px; }
+
+  /* Buttons stretch full width so they're easy to hit with a thumb. */
+  .form__actions .btn { flex: 1; }
+}
+
+@media (max-width: 400px) {
+  .stat-row { grid-template-columns: 1fr; }
 }
