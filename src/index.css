@@ -1,0 +1,121 @@
+/* ============================================================
+   JobTrack — global stylesheet
+   Day 1: reset + design tokens + navbar
+   ============================================================ */
+
+/* --- Design tokens -------------------------------------------------
+   CSS custom properties ("variables"). Define a colour once here and
+   use it everywhere with var(--name). On Day 27 we add dark mode by
+   swapping these values, and the whole app changes colour for free. */
+:root {
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --line: #e2e8f4;
+  --ink: #1c2333;
+  --muted: #667085;
+  --brand: #2952e3;
+  --brand-soft: #eef2ff;
+
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(28, 35, 51, 0.08);
+}
+
+/* --- Reset ---------------------------------------------------------
+   Browsers ship their own default margins/padding. Zeroing them out
+   means every space you see later is a space you chose. */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* padding+border count INSIDE width — saves endless math */
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Centres page content and stops it stretching too wide on big screens */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* --- Navbar --------------------------------------------------------- */
+.navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky; /* stays pinned at the top while the page scrolls */
+  top: 0;
+  z-index: 50;
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* logo pushed left, links pushed right */
+  gap: 16px;
+  height: 62px;
+}
+
+.navbar__logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+
+/* The blue "Track" half of the wordmark */
+.navbar__logo span {
+  color: var(--brand);
+}
+
+.navbar__links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+
+.navbar__link {
+  display: block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navbar__link:hover,
+.navbar__link:focus-visible {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* --- Page shell ------------------------------------------------------ */
+.page {
+  padding: 32px 0 64px;
+}
+
+.page__title {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.page__subtitle {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* --- Small screens ---------------------------------------------------- */
+@media (max-width: 560px) {
+  .navbar__inner {
+    height: auto;
+    padding: 12px 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
