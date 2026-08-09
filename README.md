@@ -118,12 +118,19 @@ src/
 ├── data/
 │   └── sampleJobs.js
 ├── utils/
-│   └── date.js
+│   ├── date.js              timezone-safe date formatting
+│   └── validateJob.js       one rule set, shared by both forms
+├── test/
+│   ├── app.test.jsx         27 tests covering every phase
+│   └── setup.js
 ├── constants.js
 ├── App.jsx
 ├── main.jsx
 └── index.css
 ```
+
+Outside `src/`: `docs/` holds the two learning documents, and `vercel.json`
+adds the SPA rewrite so deep links like `/jobs/123` survive a refresh.
 
 ---
 
@@ -147,8 +154,8 @@ Everything in the app revolves around this one object:
 ## Run it locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/jobtrack.git
-cd jobtrack
+git clone https://github.com/Yagnesh-Vaja/Job-Track.git
+cd Job-Track
 npm install
 npm run dev          # http://localhost:5173
 ```
@@ -159,6 +166,8 @@ Other scripts:
 npm run build        # production build into dist/
 npm run preview      # serve the production build locally
 npm run lint         # oxlint
+npm test             # run the test suite once
+npm run test:watch   # re-run tests as you edit
 ```
 
 ---
