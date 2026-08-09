@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobTrack — Complete Build Plan (Day-by-Day)</title>
+<style>
+  :root{
+    --ink:#1c2333;
+    --paper:#fbfcff;
+    --card:#ffffff;
+    --line:#dfe5f2;
+    --blue:#2952e3;
+    --blue-soft:#eef2ff;
+    --cyan:#0aa3b5;
+    --amber:#b45309;
+    --amber-soft:#fef3e2;
+    --green:#15803d;
+    --green-soft:#e8f7ee;
+    --red:#b91c1c;
+    --red-soft:#fdecec;
+    --code-bg:#141a2b;
+    --code-ink:#c7d4f5;
+    --tag:#7c3aed;
+    --muted:#5b6478;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+  body{
+    font-family: Georgia, 'Times New Roman', serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+  }
+  .wrap{ max-width:900px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- HERO ---------- */
+  header{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#f3f6ff 0%, var(--paper) 100%);
+    padding:52px 0 36px;
+  }
+  .jsx-tag{
+    font-family:'Courier New', monospace;
+    color:var(--tag);
+    font-size:15px;
+    display:block;
+  }
+  h1{ font-size:clamp(28px,5vw,42px); line-height:1.15; margin:10px 0 12px; }
+  h1 em{ font-style:italic; color:var(--blue); }
+  .lede{ font-size:17.5px; color:var(--muted); max-width:660px; }
+
+  .facts{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:12px; margin-top:26px;
+  }
+  @media(max-width:680px){ .facts{ grid-template-columns:repeat(2,1fr); } }
+  .fact{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:10px; padding:12px 14px;
+    font-family:'Segoe UI',Arial,sans-serif;
+  }
+  .fact b{ display:block; font-size:20px; color:var(--blue); }
+  .fact span{ font-size:12.5px; color:var(--muted); }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(251,252,255,.95);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{ display:flex; gap:4px; overflow-x:auto; padding:10px 20px; }
+  nav a{
+    font-family:'Segoe UI',Arial,sans-serif;
+    font-size:13px; white-space:nowrap;
+    color:var(--muted); text-decoration:none;
+    padding:6px 12px; border-radius:99px;
+  }
+  nav a:hover, nav a:focus-visible{ background:var(--blue-soft); color:var(--blue); }
+  nav a:focus-visible{ outline:2px solid var(--blue); }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:48px 0 6px; }
+  .eyebrow{
+    font-family:'Segoe UI',Arial,sans-serif;
+    font-size:12px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--cyan); font-weight:700;
+  }
+  h2{ font-size:clamp(23px,3.5vw,30px); margin:6px 0 16px; }
+  h3{ font-size:19px; margin:18px 0 8px; }
+  p{ margin-bottom:13px; }
+
+  code.inline{
+    font-family:'Courier New',monospace;
+    background:var(--blue-soft); color:var(--blue);
+    padding:1px 6px; border-radius:5px; font-size:.9em;
+  }
+  pre{
+    background:var(--code-bg); color:var(--code-ink);
+    font-family:'Courier New',monospace;
+    font-size:13.5px; line-height:1.6;
+    padding:16px 18px; border-radius:10px;
+    overflow-x:auto; margin:14px 0;
+  }
+  pre .c{ color:#6b7a9e; }
+  pre .k{ color:#8ab4ff; }
+  pre .s{ color:#9ae6b4; }
+  pre .f{ color:#f6c177; }
+
+  .easy{
+    background:var(--amber-soft); border-left:4px solid var(--amber);
+    padding:12px 16px; border-radius:0 8px 8px 0;
+    font-size:15px; margin:16px 0;
+  }
+  .easy b{ color:var(--amber); }
+  .tip{
+    background:var(--green-soft); border-left:4px solid var(--green);
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:15px; margin:16px 0;
+  }
+  .tip b{ color:var(--green); }
+  .warn{
+    background:var(--red-soft); border-left:4px solid var(--red);
+    padding:12px 16px; border-radius:0 8px 8px 0; font-size:15px; margin:16px 0;
+  }
+  .warn b{ color:var(--red); }
+
+  /* ---------- PHASE BLOCK ---------- */
+  .phase{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:14px; margin:26px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(28,35,51,.05);
+  }
+  .phase-open,.phase-close{
+    font-family:'Courier New',monospace; color:var(--tag);
+    font-size:14px; padding:10px 22px; background:#faf8ff;
+  }
+  .phase-open{ border-bottom:1px dashed var(--line); }
+  .phase-close{ border-top:1px dashed var(--line); }
+  .phase-body{ padding:20px 22px 10px; }
+  .meta{
+    display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px;
+    font-family:'Segoe UI',Arial,sans-serif;
+  }
+  .pill{
+    font-size:12.5px; padding:3px 12px; border-radius:99px; font-weight:600;
+  }
+  .pill.time{ background:var(--green-soft); color:var(--green); }
+  .pill.goal{ background:var(--blue-soft); color:var(--blue); }
+
+  /* ---------- DAY TABLE ---------- */
+  .days{ width:100%; border-collapse:collapse; margin:14px 0 18px; font-size:15px; }
+  .days th{
+    font-family:'Segoe UI',Arial,sans-serif; font-size:12px;
+    letter-spacing:1.5px; text-transform:uppercase;
+    text-align:left; color:var(--muted);
+    padding:8px 10px; border-bottom:2px solid var(--line);
+  }
+  .days td{
+    padding:11px 10px; border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .days td.day{
+    font-family:'Segoe UI',Arial,sans-serif; font-weight:700;
+    color:var(--blue); white-space:nowrap; width:84px; font-size:13.5px;
+  }
+  .days tr:last-child td{ border-bottom:none; }
+  .days b{ color:var(--ink); }
+  .days .learn{
+    display:block; font-size:13.5px; color:var(--muted);
+    font-family:'Segoe UI',Arial,sans-serif; margin-top:3px;
+  }
+
+  .checkpoint{
+    background:var(--blue-soft); border-radius:10px;
+    padding:13px 16px; font-size:15px; margin:4px 0 16px;
+  }
+  .checkpoint .lbl{
+    font-family:'Segoe UI',Arial,sans-serif; font-size:11.5px;
+    letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--blue); font-weight:700; display:block; margin-bottom:3px;
+  }
+
+  /* ---------- STRUCTURE / RULES ---------- */
+  .check{ list-style:none; margin:12px 0; }
+  .check li{ padding:8px 0 8px 32px; position:relative; font-size:15.5px; }
+  .check li::before{
+    content:"✓"; position:absolute; left:4px; top:8px;
+    color:var(--green); font-weight:bold;
+    font-family:'Segoe UI',Arial,sans-serif;
+  }
+  .rules{ list-style:none; margin:12px 0; counter-reset:rule; }
+  .rules li{
+    padding:10px 0 10px 44px; position:relative; font-size:15.5px;
+    border-bottom:1px dotted var(--line); counter-increment:rule;
+  }
+  .rules li:last-child{ border-bottom:none; }
+  .rules li::before{
+    content:counter(rule);
+    position:absolute; left:0; top:9px;
+    width:28px; height:28px; border-radius:50%;
+    background:var(--blue); color:#fff;
+    font-family:'Segoe UI',Arial,sans-serif; font-size:13px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    margin-top:52px; padding:26px 0 40px;
+    font-size:14px; color:var(--muted);
+    font-family:'Segoe UI',Arial,sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="jsx-tag">&lt;JobTrack.BuildPlan&gt;</span>
+    <h1>The complete <em>day-by-day build plan</em> — from empty folder to deployed app.</h1>
+    <p class="lede">This is your execution guide for JobTrack (Job Application Tracker). Every day has a clear task, the concept it teaches, and a checkpoint so you always know what to do next.</p>
+    <div class="facts">
+      <div class="fact"><b>42</b><span>days total</span></div>
+      <div class="fact"><b>6</b><span>phases</span></div>
+      <div class="fact"><b>1–2 hrs</b><span>per day is enough</span></div>
+      <div class="fact"><b>15+</b><span>React concepts covered</span></div>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Page sections">
+  <div class="wrap">
+    <a href="#about">About Project</a>
+    <a href="#setup">Day 0 · Setup</a>
+    <a href="#p1">Phase 1</a>
+    <a href="#p2">Phase 2</a>
+    <a href="#p3">Phase 3</a>
+    <a href="#p4">Phase 4</a>
+    <a href="#p5">Phase 5</a>
+    <a href="#p6">Phase 6</a>
+    <a href="#rules">Golden Rules</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <span class="eyebrow">What we are building</span>
+  <h2>About JobTrack</h2>
+  <p><b>JobTrack</b> is a Job Application Tracker. You add every company you apply to, track its status (Applied → Interview → Offer → Rejected), search and filter your applications, see stats, and switch between light/dark mode. All data is saved in the browser, so nothing is lost on refresh.</p>
+
+  <h3>Features (final version)</h3>
+  <ul class="check">
+    <li>Add, edit, and delete job applications with a validated form</li>
+    <li>Status badge on each card — click to cycle through statuses</li>
+    <li>Search by company/role + filter buttons (All / Applied / Interview / Offer / Rejected)</li>
+    <li>Data persists in localStorage (survives refresh)</li>
+    <li>Multi-page: Dashboard, All Jobs, Job Details (<code class="inline">/jobs/:id</code>), Stats, 404 page</li>
+    <li>Dark mode toggle (Context API) that works on every page</li>
+    <li>Live motivational quote fetched from a free API with loading &amp; error states</li>
+    <li>Stats page with simple bars showing count per status</li>
+    <li>Fast &amp; optimised: useReducer, custom hooks, memoization, lazy loading</li>
+    <li>Deployed live on Vercel with a clean GitHub repo</li>
+  </ul>
+
+  <h3>Tech stack</h3>
+  <p><code class="inline">React 18</code> + <code class="inline">Vite</code> + <code class="inline">react-router-dom</code> + plain CSS. No UI library — writing your own CSS teaches you more, and interviewers respect it.</p>
+
+  <h3>Final folder structure (you will grow into this)</h3>
+<pre>jobtrack/
+├── src/
+│   ├── components/        <span class="c"># reusable UI pieces</span>
+│   │   ├── Navbar.jsx
+│   │   ├── JobCard.jsx
+│   │   ├── JobList.jsx
+│   │   ├── AddJobForm.jsx
+│   │   ├── SearchBar.jsx
+│   │   ├── FilterButtons.jsx
+│   │   ├── QuoteBox.jsx
+│   │   └── ErrorBoundary.jsx
+│   ├── pages/             <span class="c"># one file per route</span>
+│   │   ├── Dashboard.jsx
+│   │   ├── JobsPage.jsx
+│   │   ├── JobDetails.jsx
+│   │   ├── StatsPage.jsx
+│   │   └── NotFound.jsx
+│   ├── hooks/             <span class="c"># custom hooks (Phase 5)</span>
+│   │   ├── useLocalStorage.js
+│   │   └── useFetch.js
+│   ├── context/
+│   │   └── ThemeContext.jsx
+│   ├── reducers/
+│   │   └── jobsReducer.js
+│   ├── data/
+│   │   └── sampleJobs.js
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+├── README.md
+└── package.json</pre>
+
+  <h3>The data shape (memorise this — everything revolves around it)</h3>
+<pre>{
+  id: <span class="s">1723180800000</span>,          <span class="c">// Date.now() — unique number</span>
+  company: <span class="s">"Infosys"</span>,
+  role: <span class="s">"React Developer"</span>,
+  status: <span class="s">"Applied"</span>,          <span class="c">// Applied | Interview | Offer | Rejected</span>
+  dateApplied: <span class="s">"2026-08-09"</span>,
+  notes: <span class="s">"Referred by college senior"</span>
+}</pre>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section id="setup">
+  <span class="eyebrow">Day 0</span>
+  <h2>Setup — Get the Engine Running</h2>
+<pre><span class="c"># Run one by one in terminal</span>
+<span class="f">npm</span> create vite@latest jobtrack -- --template react
+<span class="k">cd</span> jobtrack
+<span class="f">npm</span> install
+<span class="f">npm</span> run dev        <span class="c"># open http://localhost:5173</span></pre>
+
+  <h3>Then clean up the boilerplate</h3>
+  <ul class="check">
+    <li>Delete everything inside <code class="inline">App.jsx</code> — keep only an empty component returning <code class="inline">&lt;h1&gt;JobTrack&lt;/h1&gt;</code></li>
+    <li>Empty out <code class="inline">App.css</code> and <code class="inline">index.css</code></li>
+    <li>Remove logo imports and the <code class="inline">assets</code> references</li>
+    <li>Install the <b>React Developer Tools</b> browser extension (you'll need it in Phase 5)</li>
+  </ul>
+
+  <h3>Git from day one</h3>
+<pre><span class="f">git</span> init
+<span class="f">git</span> add .
+<span class="f">git</span> commit -m <span class="s">"initial setup: vite + react"</span>
+<span class="c"># Create empty repo on github.com named 'jobtrack', then:</span>
+<span class="f">git</span> remote add origin https://github.com/YOUR_USERNAME/jobtrack.git
+<span class="f">git</span> push -u origin main</pre>
+  <div class="tip"><b>Habit:</b> Commit at the end of every single day with a clear message. Recruiters open your repo and look at commit history — 42 days of steady commits tells a better story than any resume line.</div>
+</section>
+
+<!-- ============ PHASE 1 ============ -->
+<section id="p1">
+  <span class="eyebrow">Phase 1 · Days 1–6</span>
+  <h2>Static UI — Components, JSX, Props</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase1 concepts="components, JSX, props, .map(), key, conditional rendering"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 6 days</span>
+        <span class="pill goal">🎯 Goal: 5 styled job cards on screen from an array</span>
+      </div>
+      <table class="days">
+        <tr><th>Day</th><th>Task &amp; concept</th></tr>
+        <tr><td class="day">Day 1</td><td><b>Build Navbar.jsx</b> — logo text "JobTrack" + placeholder links (Dashboard, Jobs, Stats). Import it into App.<span class="learn">Learn: what a component is, export default / import, className instead of class</span></td></tr>
+        <tr><td class="day">Day 2</td><td><b>Create sampleJobs.js + JobCard.jsx</b> — write an array of 5 job objects using the data shape above. JobCard receives one job via props and displays company, role, status, date.<span class="learn">Learn: props, destructuring props, JSX curly braces {}</span></td></tr>
+        <tr><td class="day">Day 3</td><td><b>Build JobList.jsx</b> — receives the jobs array, uses <code class="inline">.map()</code> to render one JobCard per job.<span class="learn">Learn: rendering lists, why every item needs a unique key prop</span></td></tr>
+        <tr><td class="day">Day 4</td><td><b>Conditional rendering</b> — if jobs array is empty show "No jobs yet. Add your first one!" Give each status a different coloured badge (Applied = blue, Interview = orange, Offer = green, Rejected = red).<span class="learn">Learn: ternary ? :, &amp;&amp; operator, dynamic className</span></td></tr>
+        <tr><td class="day">Day 5</td><td><b>Styling day 1</b> — card layout with CSS grid/flexbox, spacing, hover effect on cards.<span class="learn">Learn: component-level CSS organisation</span></td></tr>
+        <tr><td class="day">Day 6</td><td><b>Styling day 2 + review</b> — polish the Navbar, make cards look portfolio-worthy. Re-read your own code and explain each line out loud.<span class="learn">Review: can you explain props vs regular variables?</span></td></tr>
+      </table>
+      <div class="checkpoint"><span class="lbl">✅ Checkpoint before Phase 2</span>5 hard-coded cards render from an array, empty state works, everything is styled. Commit: <code class="inline">"Phase 1 complete: static UI"</code></div>
+      <div class="easy"><b>Stuck test:</b> If you can build a "ProductCard" for an imaginary shopping site without looking at your JobCard code — Phase 1 concepts are truly yours.</div>
+    </div>
+    <div class="phase-close">&lt;/Phase1&gt;</div>
+  </div>
+</section>
+
+<!-- ============ PHASE 2 ============ -->
+<section id="p2">
+  <span class="eyebrow">Phase 2 · Days 7–13</span>
+  <h2>Interactivity — useState, Events, Forms</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase2 concepts="useState, events, controlled forms, lifting state up, immutability"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 7 days</span>
+        <span class="pill goal">🎯 Goal: full add / delete / update working</span>
+      </div>
+      <table class="days">
+        <tr><th>Day</th><th>Task &amp; concept</th></tr>
+        <tr><td class="day">Day 7</td><td><b>Move jobs into state</b> — in App.jsx: <code class="inline">const [jobs, setJobs] = useState(sampleJobs)</code>. Screen looks the same, but data is now changeable.<span class="learn">Learn: useState, why state (not variables) triggers re-render</span></td></tr>
+        <tr><td class="day">Day 8</td><td><b>AddJobForm part 1</b> — build the form UI: inputs for company &amp; role, &lt;select&gt; for status, date input. Make every input controlled with its own state.<span class="learn">Learn: controlled components, onChange, e.target.value</span></td></tr>
+        <tr><td class="day">Day 9</td><td><b>AddJobForm part 2</b> — on submit, build a job object with <code class="inline">id: Date.now()</code>, call <code class="inline">setJobs([...jobs, newJob])</code>, clear the form.<span class="learn">Learn: onSubmit, e.preventDefault(), spread operator, passing functions as props</span></td></tr>
+        <tr><td class="day">Day 10</td><td><b>Delete button</b> — App owns <code class="inline">deleteJob(id)</code> using <code class="inline">.filter()</code>, passed down App → JobList → JobCard.<span class="learn">Learn: child-to-parent communication via function props</span></td></tr>
+        <tr><td class="day">Day 11</td><td><b>Status cycling</b> — clicking the badge cycles Applied → Interview → Offer → Rejected → Applied. Update one item with <code class="inline">.map()</code> immutably.<span class="learn">Learn: updating one object inside an array without mutation</span></td></tr>
+        <tr><td class="day">Day 12</td><td><b>Form validation</b> — block empty company/role, show red error text, remove error when user starts typing.<span class="learn">Learn: error state, conditional rendering in practice</span></td></tr>
+        <tr><td class="day">Day 13</td><td><b>Job counter in Navbar</b> — show "8 applications". The count lives in App, Navbar receives it as a prop.<span class="learn">Learn: lifting state up — why the data lives in the common parent</span></td></tr>
+      </table>
+      <div class="checkpoint"><span class="lbl">✅ Checkpoint before Phase 3</span>You can add, delete, and update jobs. Form validates. Counter updates automatically. Commit: <code class="inline">"Phase 2 complete: CRUD with useState"</code></div>
+      <div class="warn"><b>Most common beginner bug:</b> writing <code class="inline">jobs.push(newJob)</code>. Never mutate state directly — React won't re-render. Always create a new array/object: <code class="inline">setJobs([...jobs, newJob])</code>.</div>
+    </div>
+    <div class="phase-close">&lt;/Phase2&gt;</div>
+  </div>
+</section>
+
+<!-- ============ PHASE 3 ============ -->
+<section id="p3">
+  <span class="eyebrow">Phase 3 · Days 14–21</span>
+  <h2>Effects, Storage &amp; API — useEffect in Real Life</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase3 concepts="useEffect, dependency array, fetch, loading/error states, localStorage, useRef"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 8 days</span>
+        <span class="pill goal">🎯 Goal: data survives refresh, search + filters + live API widget</span>
+      </div>
+      <table class="days">
+        <tr><th>Day</th><th>Task &amp; concept</th></tr>
+        <tr><td class="day">Day 14</td><td><b>Save to localStorage</b> — a useEffect with <code class="inline">[jobs]</code> dependency saves on every change: <code class="inline">localStorage.setItem("jobs", JSON.stringify(jobs))</code>.<span class="learn">Learn: useEffect, dependency array meaning</span></td></tr>
+        <tr><td class="day">Day 15</td><td><b>Load from localStorage</b> — initialise state lazily: <code class="inline">useState(() =&gt; JSON.parse(localStorage.getItem("jobs")) || sampleJobs)</code>. Refresh the page — data stays! 🎉<span class="learn">Learn: lazy initial state, JSON.parse/stringify</span></td></tr>
+        <tr><td class="day">Day 16</td><td><b>SearchBar.jsx</b> — a text input; jobs filter live as you type (match company OR role, case-insensitive).<span class="learn">Learn: derived state — filter during render, don't store filtered list in state</span></td></tr>
+        <tr><td class="day">Day 17</td><td><b>FilterButtons.jsx</b> — All / Applied / Interview / Offer / Rejected buttons; combine with the search text (both filters apply together). Highlight the active button.<span class="learn">Learn: combining multiple filters, active state styling</span></td></tr>
+        <tr><td class="day">Day 18</td><td><b>QuoteBox.jsx part 1</b> — fetch from <code class="inline">https://api.adviceslip.com/advice</code> in useEffect with empty <code class="inline">[]</code>, display the text.<span class="learn">Learn: fetch, async/await inside useEffect</span></td></tr>
+        <tr><td class="day">Day 19</td><td><b>QuoteBox.jsx part 2</b> — add the full trio: <code class="inline">loading</code> (show spinner), <code class="inline">error</code> (show message + retry button), <code class="inline">data</code>.<span class="learn">Learn: the loading/error/data pattern — asked in almost every interview</span></td></tr>
+        <tr><td class="day">Day 20</td><td><b>useRef</b> — auto-focus the company input when the form appears; also use a ref to scroll to top after adding a job.<span class="learn">Learn: useRef vs useState — refs don't cause re-renders</span></td></tr>
+        <tr><td class="day">Day 21</td><td><b>Buffer + refactor</b> — clean code, extract small components, style the search/filter row.<span class="learn">Review: explain the dependency array in your own words</span></td></tr>
+      </table>
+      <div class="checkpoint"><span class="lbl">✅ Checkpoint before Phase 4</span>Refresh keeps data, search + filters work together, quote widget handles loading and errors. Commit: <code class="inline">"Phase 3 complete: effects, storage, API"</code></div>
+    </div>
+    <div class="phase-close">&lt;/Phase3&gt;</div>
+  </div>
+</section>
+
+<!-- ============ PHASE 4 ============ -->
+<section id="p4">
+  <span class="eyebrow">Phase 4 · Days 22–29</span>
+  <h2>Routing &amp; Context — A Real Multi-Page App</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase4 concepts="react-router, useParams, useNavigate, Context API, useContext"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 8 days</span>
+        <span class="pill goal">🎯 Goal: 4 pages + details route + dark mode everywhere</span>
+      </div>
+      <p style="margin-top:4px;">First: <code class="inline">npm install react-router-dom</code></p>
+      <table class="days">
+        <tr><th>Day</th><th>Task &amp; concept</th></tr>
+        <tr><td class="day">Day 22</td><td><b>Set up routes</b> — create <code class="inline">pages/</code> folder. Routes: <code class="inline">/</code> Dashboard, <code class="inline">/jobs</code> JobsPage, <code class="inline">/stats</code> StatsPage. Wrap App in BrowserRouter.<span class="learn">Learn: BrowserRouter, Routes, Route</span></td></tr>
+        <tr><td class="day">Day 23</td><td><b>Navbar with Links + 404</b> — convert links to <code class="inline">&lt;Link&gt;</code> (or NavLink for active styling). Add NotFound page with path <code class="inline">*</code>.<span class="learn">Learn: Link vs &lt;a&gt; (no page reload!), catch-all routes</span></td></tr>
+        <tr><td class="day">Day 24</td><td><b>Job Details route</b> — <code class="inline">/jobs/:id</code>. Card click navigates there; read id with <code class="inline">useParams()</code>, find the job, show all fields + notes.<span class="learn">Learn: dynamic routes, useParams, handling "job not found"</span></td></tr>
+        <tr><td class="day">Day 25</td><td><b>Edit + navigate back</b> — edit form on the details page; after save or delete, <code class="inline">useNavigate()</code> back to /jobs.<span class="learn">Learn: useNavigate, pre-filling a form from existing data</span></td></tr>
+        <tr><td class="day">Day 26</td><td><b>ThemeContext part 1</b> — create context providing <code class="inline">{ theme, toggleTheme }</code>, wrap the whole app with the Provider.<span class="learn">Learn: createContext, Provider, why Context beats prop drilling</span></td></tr>
+        <tr><td class="day">Day 27</td><td><b>ThemeContext part 2</b> — toggle button in Navbar via <code class="inline">useContext</code>; dark styles via a class on body or CSS variables; save choice in localStorage.<span class="learn">Learn: useContext, combining context + effects</span></td></tr>
+        <tr><td class="day">Day 28</td><td><b>Dashboard page</b> — total counts per status as small stat cards + the QuoteBox + "recent 3 applications".<span class="learn">Learn: reusing components across pages</span></td></tr>
+        <tr><td class="day">Day 29</td><td><b>Stats page</b> — count per status shown as horizontal bars (plain divs with dynamic width %, no chart library).<span class="learn">Learn: deriving stats from data, dynamic inline styles</span></td></tr>
+      </table>
+      <div class="checkpoint"><span class="lbl">✅ Checkpoint before Phase 5</span>Multi-page app, details page with edit, dark mode persists across pages and refreshes. Commit: <code class="inline">"Phase 4 complete: routing + context"</code></div>
+      <div class="easy"><b>Easy meaning:</b> Prop drilling = passing a tiffin through 5 friends to reach the last bench. Context = keeping the tiffin in a common locker — anyone takes it directly.</div>
+    </div>
+    <div class="phase-close">&lt;/Phase4&gt;</div>
+  </div>
+</section>
+
+<!-- ============ PHASE 5 ============ -->
+<section id="p5">
+  <span class="eyebrow">Phase 5 · Days 30–37</span>
+  <h2>Advanced — useReducer, Custom Hooks, Performance</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase5 concepts="useReducer, custom hooks, React.memo, useMemo, useCallback, lazy, ErrorBoundary"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 8 days</span>
+        <span class="pill goal">🎯 Goal: same app, professional internals — your interview differentiators</span>
+      </div>
+      <table class="days">
+        <tr><th>Day</th><th>Task &amp; concept</th></tr>
+        <tr><td class="day">Day 30</td><td><b>Write jobsReducer.js</b> — pure function with actions: <code class="inline">ADD_JOB</code>, <code class="inline">DELETE_JOB</code>, <code class="inline">UPDATE_STATUS</code>, <code class="inline">EDIT_JOB</code>, <code class="inline">LOAD_JOBS</code> in a switch.<span class="learn">Learn: reducer pattern — (state, action) =&gt; newState</span></td></tr>
+        <tr><td class="day">Day 31</td><td><b>Migrate to useReducer</b> — replace useState in App; components now call <code class="inline">dispatch({type:"DELETE_JOB", payload:id})</code>.<span class="learn">Learn: useReducer, dispatch, why this scales better + preps you for Redux</span></td></tr>
+        <tr><td class="day">Day 32</td><td><b>useLocalStorage hook</b> — <code class="inline">hooks/useLocalStorage.js</code>: <code class="inline">const [value, setValue] = useLocalStorage("jobs", [])</code>. Replace old storage code.<span class="learn">Learn: custom hooks — extracting reusable logic</span></td></tr>
+        <tr><td class="day">Day 33</td><td><b>useFetch hook</b> — returns <code class="inline">{ data, loading, error }</code>; rewrite QuoteBox in ~5 lines using it.<span class="learn">Learn: hooks returning objects, generic reusable logic</span></td></tr>
+        <tr><td class="day">Day 34</td><td><b>React.memo + useCallback</b> — wrap JobCard in memo; wrap deleteJob in useCallback so memo actually works.<span class="learn">Learn: why memo alone fails when function props recreate each render</span></td></tr>
+        <tr><td class="day">Day 35</td><td><b>useMemo + Profiler proof</b> — memoize the filtered jobs list; open React DevTools → Profiler and record before/after renders. Take a screenshot for your README.<span class="learn">Learn: useMemo, measuring — never optimise blindly</span></td></tr>
+        <tr><td class="day">Day 36</td><td><b>Lazy loading + ErrorBoundary</b> — <code class="inline">React.lazy</code> + <code class="inline">Suspense</code> for StatsPage; small ErrorBoundary class around the app.<span class="learn">Learn: code splitting, catching render crashes</span></td></tr>
+        <tr><td class="day">Day 37</td><td><b>Buffer + deep review</b> — explain out loud: useState vs useReducer, memo vs useMemo vs useCallback. If you hesitate, revisit.<span class="learn">Review day — this material is 50% of React interviews</span></td></tr>
+      </table>
+      <div class="checkpoint"><span class="lbl">✅ Checkpoint before Phase 6</span>Reducer-driven state, two custom hooks in use, measured performance gains, lazy-loaded route. Commit: <code class="inline">"Phase 5 complete: advanced patterns"</code></div>
+    </div>
+    <div class="phase-close">&lt;/Phase5&gt;</div>
+  </div>
+</section>
+
+<!-- ============ PHASE 6 ============ -->
+<section id="p6">
+  <span class="eyebrow">Phase 6 · Days 38–42</span>
+  <h2>Ship It — Deploy, README, Resume</h2>
+  <div class="phase">
+    <div class="phase-open">&lt;Phase6 concepts="deployment, documentation, presentation"&gt;</div>
+    <div class="phase-body">
+      <div class="meta">
+        <span class="pill time">⏱ 5 days</span>
+        <span class="pill goal">🎯 Goal: live link + repo you're proud to send</span>
+      </div>
+      <table class="days">
+        <tr><th>Day</th><th>Task</th></tr>
+        <tr><td class="day">Day 38</td><td><b>Cleanup</b> — remove console.logs and dead code, consistent file naming, final folder structure matches the plan above.</td></tr>
+        <tr><td class="day">Day 39</td><td><b>README.md</b> — project intro, screenshots (light + dark), features list, tech stack, concepts demonstrated, how to run locally. This is the first thing recruiters read.</td></tr>
+        <tr><td class="day">Day 40</td><td><b>Deploy on Vercel</b> — vercel.com → Import GitHub repo → Deploy (~5 min, free). Add the live link to README + resume + LinkedIn.</td></tr>
+        <tr><td class="day">Day 41</td><td><b>Responsive pass</b> — test on your phone; fix card layout, Navbar, and forms on small screens with media queries.</td></tr>
+        <tr><td class="day">Day 42</td><td><b>Pitch practice</b> — explain the project out loud in 2 minutes: what it does, architecture, one problem you solved (e.g., "prop drilling → Context migration", or "reduced re-renders with memo, measured in Profiler"). Record yourself. This rehearsal wins interviews.</td></tr>
+      </table>
+      <div class="tip"><b>Resume line you earn:</b> "Built and deployed JobTrack, a React job-application tracker with routing, Context API, useReducer, custom hooks, memoized rendering and localStorage persistence (Vite, react-router, Vercel)."</div>
+      <h3>Optional level-ups (after Day 42)</h3>
+      <ul class="check">
+        <li>Replace Context/useReducer with <b>Redux Toolkit</b> — many job descriptions mention Redux</li>
+        <li>Rebuild in <b>TypeScript</b> — big salary differentiator</li>
+        <li>Add a real backend later (JSON-server first, then Node/Express) to learn full-stack flow</li>
+      </ul>
+    </div>
+    <div class="phase-close">&lt;/Phase6&gt;</div>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section id="rules">
+  <span class="eyebrow">How to actually succeed</span>
+  <h2>Golden Rules (read weekly)</h2>
+  <ol class="rules">
+    <li><b>Type every line yourself.</b> No copy-paste — muscle memory is real learning. Slow today, fast forever.</li>
+    <li><b>Struggle 30 minutes before asking for help.</b> The struggle is where learning happens. After 30 minutes, ask — with the error message and what you tried.</li>
+    <li><b>Commit every day</b> with a clear message. Your GitHub graph becomes proof of consistency.</li>
+    <li><b>Explain out loud</b> at the end of each phase — if you can't explain it simply, you don't know it yet.</li>
+    <li><b>Don't skip checkpoints.</b> Moving ahead with weak basics = confusion multiplied in later phases.</li>
+    <li><b>Missed a day? No guilt, no doubling up.</b> Just continue the next day. Finishing in 50 days instead of 42 changes nothing.</li>
+    <li><b>Keep JavaScript &amp; DSA warm alongside</b> — array methods, promises, closures + basic problem solving. React + JS fundamentals together is what gets you hired.</li>
+  </ol>
+  <div class="warn"><b>Honest note:</b> No project guarantees a specific salary. But a deployed React app you can explain deeply, plus solid JS fundamentals, is exactly what companies hiring in the 4–8 LPA junior range look for. Do the work — you'll be genuinely competitive.</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    &lt;/JobTrack.BuildPlan&gt; — Day 0 to Day 42 · print this or keep it open while you build. Start with Day 0 today.
+  </div>
+</footer>
+
+</body>
+</html>

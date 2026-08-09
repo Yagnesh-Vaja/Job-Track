@@ -11,6 +11,20 @@ following a tutorial, but by building one app and adding one concept at a time.
 
 ---
 
+## Learning documents
+
+This repo is also the record of how the app was built, one concept at a time.
+
+| Document | What it is |
+| --- | --- |
+| [`docs/build-plan.html`](docs/build-plan.html) | The original 42-day plan — what to build each day and which concept it teaches. |
+| [`docs/complete-guide.html`](docs/complete-guide.html) | The companion explanation: ~71,000 words covering all of Day 0–42, with the real code from this repo, the traps each day, and a self-test question. |
+
+Both are self-contained HTML — clone the repo, open either file in a browser,
+no build step and no internet needed.
+
+---
+
 ## Screenshots
 
 | Light | Dark |
