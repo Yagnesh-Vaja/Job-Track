@@ -7,7 +7,7 @@ Everything is saved in the browser, so nothing is lost on refresh.
 Built over 42 days as a structured way to learn React properly — not by
 following a tutorial, but by building one app and adding one concept at a time.
 
-**Live demo:** _add your Vercel URL here after Day 40_
+**Live demo:** **https://jobtrack-ruddy.vercel.app**
 
 ---
 
