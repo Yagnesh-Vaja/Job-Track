@@ -11,6 +11,12 @@
    and no component knows which theme is active.
    -------------------------------------------------------------------------- */
 :root {
+  /* Tells the browser which palette its OWN widgets should use: the date
+     picker icon, <select> popups, scrollbars, spinners, and the default
+     placeholder colour. Without it those stay stubbornly light in dark mode
+     and look pasted on from another app. */
+  color-scheme: light;
+
   --bg: #f6f8fc;
   --surface: #ffffff;
   --surface-2: #f2f5fb;
@@ -39,6 +45,8 @@
 /* ThemeContext writes data-theme="dark" onto <html>. This one selector
    re-skins the entire application. */
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --bg: #0f1420;
   --surface: #171d2c;
   --surface-2: #1e2536;
@@ -423,6 +431,11 @@ button, input, select, textarea {
   padding: 4px 12px;
   box-shadow: var(--shadow);
 }
+/* The inner input drops its own outline, so the WRAPPER shows the focus ring
+   instead — keyboard users still get a clear indicator, and it frames the whole
+   control rather than a bare text box. Removing an outline is only acceptable
+   when you replace it with something equally visible. */
+.searchbar:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .searchbar__icon { color: var(--muted); font-size: 18px; }
 .searchbar__input {
   flex: 1;              /* take all remaining width */
@@ -432,6 +445,7 @@ button, input, select, textarea {
   font-size: 14.5px;
   outline: none;
 }
+.searchbar__input::placeholder { color: var(--muted); opacity: 1; }
 .searchbar__count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 
 .filters { display: flex; gap: 7px; flex-wrap: wrap; }
@@ -449,7 +463,12 @@ button, input, select, textarea {
   color: var(--muted);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.filter:hover { border-color: var(--brand); color: var(--brand); }
+/* :not(.filter--active) is load-bearing. Plain `.filter:hover` has specificity
+   (0,2,0) and would beat `.filter--active` at (0,1,0) — so hovering the SELECTED
+   filter would repaint its label brand-blue on a brand-blue background and the
+   text would vanish. Specificity is resolved before source order, so putting the
+   active rule later does not save you. */
+.filter:hover:not(.filter--active) { border-color: var(--brand); color: var(--brand); }
 
 .filter--active {
   background: var(--brand);

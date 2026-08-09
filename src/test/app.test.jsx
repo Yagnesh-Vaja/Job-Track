@@ -11,6 +11,7 @@ import App from "../App";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { ThemeProvider } from "../context/ThemeContext";
 import { jobsReducer } from "../reducers/jobsReducer";
+import { validateJob } from "../utils/validateJob";
 import { nextStatus, STATUSES, STORAGE_KEYS } from "../constants";
 import { formatDate } from "../utils/date";
 import sampleJobs from "../data/sampleJobs";
@@ -99,6 +100,13 @@ describe("pure helpers", () => {
     expect(formatDate("2026-08-09")).toBe("9 Aug 2026");
     expect(formatDate("")).toBe("—");
     expect(formatDate(null)).toBe("—");
+  });
+
+  it("validateJob flags blanks and whitespace-only input", () => {
+    expect(validateJob({ company: "A", role: "B", dateApplied: "2026-01-01" })).toEqual({});
+    expect(validateJob({ company: "   ", role: "B", dateApplied: "2026-01-01" })).toHaveProperty("company");
+    expect(validateJob({ company: "A", role: "", dateApplied: "2026-01-01" })).toHaveProperty("role");
+    expect(validateJob({ company: "A", role: "B", dateApplied: "" })).toHaveProperty("dateApplied");
   });
 });
 
@@ -227,6 +235,23 @@ describe("Routing (Phase 4)", () => {
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     expect(await screen.findByRole("heading", { name: "Infosys Ltd" })).toBeInTheDocument();
+  });
+
+  it("shows an error instead of silently doing nothing on an invalid edit", async () => {
+    const user = userEvent.setup();
+    renderApp(`/jobs/${sampleJobs[0].id}`);
+
+    await user.click(screen.getByRole("button", { name: /^edit$/i }));
+    await user.clear(screen.getByLabelText(/company/i));
+    await user.click(screen.getByRole("button", { name: /save changes/i }));
+
+    // The bug this replaced: the button appeared dead — no message, no close.
+    expect(await screen.findByRole("alert")).toHaveTextContent(/company name is required/i);
+    expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
+
+    // ...and the error clears as soon as they start fixing it
+    await user.type(screen.getByLabelText(/company/i), "Infosys");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("renders the 404 for an unknown route (Day 23)", () => {

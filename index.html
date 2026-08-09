@@ -4,7 +4,39 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="JobTrack — track every job application, its status, and your progress."
+    />
     <title>JobTrack — Job Application Tracker</title>
+    <script>
+      /*
+        Anti-flash script. This MUST be inline and MUST run before the
+        stylesheet paints, which is why it lives here and not in React.
+
+        ThemeContext sets data-theme in a useEffect, and effects run after the
+        browser has already painted the first frame. For a dark-mode user that
+        means one frame of blinding white on every single page load. Setting the
+        attribute here, synchronously, means the very first paint is correct.
+
+        The value is written by useLocalStorage, which JSON.stringify's it — so
+        what comes back is the string "dark" WITH quotes. Hence the JSON.parse.
+      */
+      (function () {
+        try {
+          var raw = localStorage.getItem("jobtrack.theme");
+          var theme = raw ? JSON.parse(raw) : null;
+          if (theme !== "dark" && theme !== "light") {
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          /* Storage blocked or corrupt — fall through to the light default. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

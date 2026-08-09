@@ -20,7 +20,15 @@ const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   // useLocalStorage instead of useState, so the choice survives a refresh.
-  const [theme, setTheme] = useLocalStorage(STORAGE_KEYS.theme, "light");
+  //
+  // The fallback reads what the anti-flash script in index.html already decided
+  // (saved choice, else the OS preference) and wrote onto <html>. Recomputing
+  // it here would risk the two disagreeing — React would then "correct" the
+  // first paint and produce exactly the flash the script exists to prevent.
+  const [theme, setTheme] = useLocalStorage(
+    STORAGE_KEYS.theme,
+    document.documentElement.dataset.theme || "light"
+  );
 
   // Write the theme onto <html data-theme="dark">. index.css then restyles
   // the entire app by redefining ~10 CSS variables under that selector.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { STATUSES } from "../constants";
 import { formatDate } from "../utils/date";
+import { validateJob } from "../utils/validateJob";
 
 /**
  * JobDetails — Days 24–25. The dynamic "/jobs/:id" route.
@@ -25,6 +26,7 @@ function JobDetails({ jobs, onEdit, onDelete }) {
   // where the id is bogus — hooks must run before any early return, so this
   // useState line executes even when `job` is undefined.
   const [draft, setDraft] = useState(() => ({ ...(job || {}) }));
+  const [errors, setErrors] = useState({});
 
   // The "job not found" case: someone typed /jobs/9999 or deleted this job
   // in another tab. Handle it — do not let .company crash on undefined.
@@ -49,11 +51,27 @@ function JobDetails({ jobs, onEdit, onDelete }) {
   function handleDraftChange(event) {
     const { name, value } = event.target;
     setDraft((previous) => ({ ...previous, [name]: value }));
+
+    // Day 12's rule, applied here too: stop showing an error the moment the
+    // user starts fixing that field.
+    setErrors((previous) => {
+      if (!previous[name]) return previous;
+      const next = { ...previous };
+      delete next[name];
+      return next;
+    });
   }
 
   function handleSave(event) {
     event.preventDefault();
-    if (!draft.company.trim() || !draft.role.trim()) return;
+
+    // A bare `return` here would make the Save button look broken: nothing
+    // saves, nothing closes, and nothing tells the user why. Show the reason.
+    const found = validateJob(draft);
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      return;
+    }
 
     onEdit(job.id, {
       company: draft.company.trim(),
@@ -62,6 +80,7 @@ function JobDetails({ jobs, onEdit, onDelete }) {
       dateApplied: draft.dateApplied,
       notes: draft.notes.trim(),
     });
+    setErrors({});
     setIsEditing(false);
   }
 
@@ -93,20 +112,26 @@ function JobDetails({ jobs, onEdit, onDelete }) {
                 <input
                   id="edit-company"
                   name="company"
-                  className="field__input"
+                  className={errors.company ? "field__input field__input--error" : "field__input"}
                   value={draft.company}
                   onChange={handleDraftChange}
+                  aria-invalid={Boolean(errors.company)}
                 />
+                {errors.company && (
+                  <p className="field__error" role="alert">{errors.company}</p>
+                )}
               </div>
               <div className="field">
                 <label className="field__label" htmlFor="edit-role">Role</label>
                 <input
                   id="edit-role"
                   name="role"
-                  className="field__input"
+                  className={errors.role ? "field__input field__input--error" : "field__input"}
                   value={draft.role}
                   onChange={handleDraftChange}
+                  aria-invalid={Boolean(errors.role)}
                 />
+                {errors.role && <p className="field__error" role="alert">{errors.role}</p>}
               </div>
             </div>
 
@@ -131,10 +156,14 @@ function JobDetails({ jobs, onEdit, onDelete }) {
                   id="edit-date"
                   name="dateApplied"
                   type="date"
-                  className="field__input"
+                  className={errors.dateApplied ? "field__input field__input--error" : "field__input"}
                   value={draft.dateApplied}
                   onChange={handleDraftChange}
+                  aria-invalid={Boolean(errors.dateApplied)}
                 />
+                {errors.dateApplied && (
+                  <p className="field__error" role="alert">{errors.dateApplied}</p>
+                )}
               </div>
             </div>
 
@@ -157,6 +186,7 @@ function JobDetails({ jobs, onEdit, onDelete }) {
                 className="btn btn--ghost"
                 onClick={() => {
                   setDraft({ ...job }); // throw away edits
+                  setErrors({});
                   setIsEditing(false);
                 }}
               >
@@ -198,6 +228,7 @@ function JobDetails({ jobs, onEdit, onDelete }) {
                 className="btn btn--primary"
                 onClick={() => {
                   setDraft({ ...job }); // re-sync the draft before opening
+                  setErrors({});
                   setIsEditing(true);
                 }}
               >

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { STATUSES } from "../constants";
 import { todayISO } from "../utils/date";
+import { validateJob } from "../utils/validateJob";
 
 /**
  * AddJobForm — Days 8, 9, 12, 20.
@@ -54,20 +55,13 @@ function AddJobForm({ onAdd, onCancel }) {
     });
   }
 
-  function validate() {
-    const found = {};
-    if (!form.company.trim()) found.company = "Company name is required";
-    if (!form.role.trim()) found.role = "Role is required";
-    if (!form.dateApplied) found.dateApplied = "Pick the date you applied";
-    return found;
-  }
-
   function handleSubmit(event) {
     // Without this, the browser does a full page reload on submit and your
     // React state is wiped. It is the #1 "my form clears itself" bug.
     event.preventDefault();
 
-    const found = validate();
+    // Shared with the edit form on JobDetails, so the two can never disagree.
+    const found = validateJob(form);
     if (Object.keys(found).length > 0) {
       setErrors(found);
       return; // stop — don't add an invalid job
